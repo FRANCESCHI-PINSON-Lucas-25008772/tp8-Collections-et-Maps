@@ -1,0 +1,256 @@
+
+import java.util.*;
+
+// =====================================================
+// EXERCICE 1 : COMPETITION SPORTIVE
+// =====================================================
+
+// Question 1 : classe Participant
+class Participant {
+    private String nom;
+    private int score;
+
+    public Participant(String nom, int score) {
+        this.nom = nom;
+        this.score = score;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public void setScore(int score) {
+        this.score = score;
+    }
+
+    @Override
+    public String toString() {
+        return nom + " - Score : " + score;
+    }
+}
+
+// Question 1 : classe Amateur
+class Amateur extends Participant {
+
+    public Amateur(String nom, int score) {
+        super(nom, score);
+    }
+
+    @Override
+    public String toString() {
+        return "Amateur : " + super.toString();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Amateur)) return false;
+
+        Amateur autre = (Amateur) obj;
+        return getNom().equals(autre.getNom());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getNom());
+    }
+}
+
+// Question 4 : classe Competiteur
+class Competiteur extends Participant implements Comparable<Competiteur> {
+
+    private static long prochainId = 0;
+    private final long id;
+
+    public Competiteur(String nom, int score) {
+        super(nom, score);
+        this.id = prochainId++;
+    }
+
+    // Classement par score décroissant
+    @Override
+    public int compareTo(Competiteur autre) {
+        int comparaison = Integer.compare(
+            autre.getScore(), this.getScore()
+        );
+
+        // En cas d'égalité, classement par nom
+        if (comparaison == 0) {
+            comparaison = this.getNom().compareTo(autre.getNom());
+        }
+
+        // Permet de conserver deux compétiteurs
+        // ayant le même nom et le même score
+        if (comparaison == 0) {
+            comparaison = Long.compare(this.id, autre.id);
+        }
+
+        return comparaison;
+    }
+
+    @Override
+    public String toString() {
+        return "Compétiteur : " + super.toString();
+    }
+}
+
+// Questions 2 et 5 : classe Competition
+class Competition {
+
+    // Les amateurs ne sont pas classés
+    private Set<Amateur> amateurs = new HashSet<>();
+
+    // Les compétiteurs sont automatiquement classés
+    private Set<Competiteur> competiteurs = new TreeSet<>();
+
+    public void ajouterAmateur(Amateur amateur) {
+        amateurs.add(amateur);
+    }
+
+    public void ajouterCompetiteur(Competiteur competiteur) {
+        competiteurs.add(competiteur);
+    }
+
+    public void afficherAmateurs() {
+        System.out.println("Liste des amateurs :");
+
+        for (Amateur amateur : amateurs) {
+            System.out.println(amateur);
+        }
+    }
+
+    public void afficherCompetiteurs() {
+        System.out.println("Classement des compétiteurs :");
+
+        int position = 1;
+
+        for (Competiteur competiteur : competiteurs) {
+            System.out.println(position + ". " + competiteur);
+            position++;
+        }
+    }
+
+    // Modifier le score sans perdre le classement du TreeSet
+    public void modifierScore(Competiteur competiteur, int nouveauScore) {
+        if (competiteurs.remove(competiteur)) {
+            competiteur.setScore(nouveauScore);
+            competiteurs.add(competiteur);
+        }
+    }
+}
+
+// =====================================================
+// EXERCICE 2 : ANNUAIRE TELEPHONIQUE
+// =====================================================
+
+class Annuaire {
+
+    // Association entre un nom et un numéro de téléphone
+    private Map<String, Long> contacts = new HashMap<>();
+
+    // Ajouter un contact
+    public void ajouterContact(String nom, long numero) {
+        contacts.put(nom, numero);
+    }
+
+    // Rechercher un numéro à partir d'un nom
+    public Long rechercherNumero(String nom) {
+        return contacts.get(nom);
+    }
+
+    // Supprimer un contact
+    public void supprimerContact(String nom) {
+        contacts.remove(nom);
+    }
+
+    // Vérifier si un nom existe
+    public boolean contientContact(String nom) {
+        return contacts.containsKey(nom);
+    }
+
+    // Afficher tous les contacts
+    public void afficherAnnuaire() {
+        System.out.println("Annuaire téléphonique :");
+
+        for (Map.Entry<String, Long> contact : contacts.entrySet()) {
+            System.out.println(
+                contact.getKey() + " : " + contact.getValue()
+            );
+        }
+    }
+}
+
+// =====================================================
+// PROGRAMME PRINCIPAL : TESTS
+// =====================================================
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        // ---------------------------------------------
+        // EXERCICE 1 : TEST DE LA COMPETITION
+        // ---------------------------------------------
+
+        Competition competition = new Competition();
+
+        // Question 3 : ajout de 4 amateurs
+        competition.ajouterAmateur(new Amateur("Alice", 120));
+        competition.ajouterAmateur(new Amateur("Bob", 90));
+        competition.ajouterAmateur(new Amateur("Charlie", 150));
+        competition.ajouterAmateur(new Amateur("David", 110));
+
+        // Question 6 : ajout de 4 compétiteurs
+        competition.ajouterCompetiteur(new Competiteur("Emma", 180));
+        competition.ajouterCompetiteur(new Competiteur("Lucas", 250));
+        competition.ajouterCompetiteur(new Competiteur("Sarah", 200));
+        competition.ajouterCompetiteur(new Competiteur("Tom", 150));
+
+        // Affichage des amateurs
+        competition.afficherAmateurs();
+
+        System.out.println();
+
+        // Affichage des compétiteurs classés
+        competition.afficherCompetiteurs();
+
+        // ---------------------------------------------
+        // EXERCICE 2 : TEST DE L'ANNUAIRE
+        // ---------------------------------------------
+
+        System.out.println();
+
+        Annuaire annuaire = new Annuaire();
+
+        annuaire.ajouterContact("Alice", 0612345678L);
+        annuaire.ajouterContact("Bob", 0623456789L);
+        annuaire.ajouterContact("Charlie", 0634567890L);
+
+        // Afficher tous les contacts
+        annuaire.afficherAnnuaire();
+
+        // Rechercher un numéro
+        System.out.println(
+            "Numéro d'Alice : " + annuaire.rechercherNumero("Alice")
+        );
+
+        // Vérifier l'existence d'un contact
+        System.out.println(
+            "Bob existe : " + annuaire.contientContact("Bob")
+        );
+
+        // Supprimer un contact
+        annuaire.supprimerContact("Charlie");
+
+        System.out.println("Après suppression :");
+        annuaire.afficherAnnuaire();
+    }
+}
